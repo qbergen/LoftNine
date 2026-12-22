@@ -32,6 +32,9 @@ What goes in `.env`:
 
 - **`ANTHROPIC_API_KEY`**: required, for the video analysis. The default model needs an account with
   Anthropic's standard 30-day data retention.
+- **`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`**: for text message alerts. US numbers must be
+  registered with the carriers through Twilio before texts are delivered reliably, so start that early.
+  Each person adds their own number in the app. Without Twilio, the app offers free notifications instead.
 - **`IG_USER_ID`, `IG_ACCESS_TOKEN`**: for automatic watching. You need your own Instagram Business or
   Creator account linked to a Facebook Page, and an app at developers.facebook.com with access to
   Business Discovery. Check Meta's Business Discovery page for the current permissions. Use a long-lived
@@ -42,11 +45,11 @@ What goes in `.env`:
 
 ## Put it online
 
-Phone alerts need an https address and a server that is always running. Any host that runs a Dockerfile
+App notifications need an https address, and watching needs a server that is always running. Any host that runs a Dockerfile
 works. Attach a persistent disk at `/data` (accounts, codes and alert keys live there), run exactly one
 instance, and set `PUBLIC_URL` to the site's address.
 
-On iPhone: open the site in Safari, tap Share, then Add to Home Screen, open it from there and turn on
+If you use app notifications instead of texts, on iPhone: open the site in Safari, tap Share, then Add to Home Screen, open it from there and turn on
 alerts. Android Chrome works directly.
 
 ## Limits

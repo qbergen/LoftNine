@@ -168,10 +168,15 @@ function drawSetup() {
     steps.push(box);
   };
   const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-  if (!canPush && isIOS && !standalone)
+  // Texts are the main alert; app notifications are the backup when texts aren't in use.
+  $("#phone-form").hidden = !state.texts_available || !!state.phone;
+  $("#texts-on").hidden = !state.phone;
+  $("#texts-on span").textContent = `Texting drops to ${state.phone}`;
+  const offerPush = !state.texts_available;
+  if (offerPush && !canPush && isIOS && !standalone)
     step("To get alerts on iPhone, tap Share, then Add to Home Screen, and open Cash Drop from there.");
-  else if (!canPush) step("This browser can't receive alerts. Try Chrome or Safari over https.");
-  else if (Notification.permission !== "granted" || !state.devices)
+  else if (offerPush && !canPush) step("This browser can't receive alerts. Try Chrome or Safari over https.");
+  else if (offerPush && (Notification.permission !== "granted" || !state.devices))
     step("Alerts are off on this phone.", "Turn on alerts", turnOnAlerts);
   if (!state.located_at)
     step("Share your location to see how far each drop is.", "Use my location", async () => {
@@ -231,6 +236,10 @@ async function refresh() {
 }
 
 onSubmit("#submit-form", async (data) => { chosen = (await api("POST", "/drops", data)).id; scrollTo({ top: 0 }); });
+onSubmit("#phone-form", async (data) => {
+  await api("PUT", "/phone", Object.fromEntries(data));
+});
+$("#stop-texts").onclick = (e) => act(e.target, async () => { await api("DELETE", "/phone"); await refresh(); });
 onSubmit("#account-form", (data) => api("POST", "/accounts", Object.fromEntries(data)));
 onSubmit("#person-form", async (data) => {
   const { code: fresh } = await api("POST", "/people", Object.fromEntries(data));

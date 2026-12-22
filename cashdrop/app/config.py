@@ -31,6 +31,12 @@ DOWNLOADER = os.getenv("CASHDROP_DOWNLOADER") or ""
 
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY") or ""
 
+# Text messages through Twilio. FROM is a phone number (+1...) or a Messaging Service ID (MG...).
+TWILIO_HOST = os.getenv("TWILIO_HOST") or "https://api.twilio.com"
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID") or ""
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN") or ""
+TWILIO_FROM = os.getenv("TWILIO_FROM") or ""
+
 MODEL = os.getenv("CASHDROP_MODEL") or "claude-opus-5-6"
 EFFORT = os.getenv("CASHDROP_EFFORT") or "medium"
 AI_SECONDS = float(os.getenv("CASHDROP_AI_SECONDS") or 70)

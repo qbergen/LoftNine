@@ -24,6 +24,12 @@
 
 <main id="home" hidden>
   <section id="setup" aria-label="Finish setting up"></section>
+  <form id="phone-form" hidden>
+    <h2>Get drops by text</h2>
+    <label>Mobile number <input name="phone" type="tel" autocomplete="tel" required></label>
+    <p class="muted">You'll get a text for each new drop, starting with a test. Message and data rates may apply. Reply STOP to end.</p>
+    <button>Text me drops</button>
+  </form>
   <section id="latest" aria-live="polite"></section>
   <section id="earlier" hidden><h2>Earlier</h2><ul id="history"></ul></section>
 
@@ -57,6 +63,7 @@
     <p id="new-code" hidden></p>
   </details>
 
+  <p id="texts-on" hidden><span></span> <button id="stop-texts" class="quiet">Stop texts</button></p>
   <button id="signout" class="quiet">Sign out</button>
 </main>
 <p id="toast" role="status" hidden></p>

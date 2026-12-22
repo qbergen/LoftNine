@@ -8,6 +8,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs
 
 import http_ece
 import pytest
@@ -30,7 +31,7 @@ class World:
     def __init__(self, video: bytes):
         self.video, self.posts, self.ig_error = video, [], None
         self.report, self.ai_status, self.ai_delay = dict(REPORT), 200, 0
-        self.ai_requests, self.pushes = [], []
+        self.ai_requests, self.pushes, self.texts, self.text_status = [], [], [], 201
 
 
 @pytest.fixture(scope="session")
@@ -68,6 +69,9 @@ def world(video_bytes, monkeypatch, tmp_path):
             if self.path.startswith("/push"):
                 w.pushes.append((dict(self.headers), body))
                 return self.reply(201, b"")
+            if self.path.endswith("/Messages.json"):
+                w.texts.append((self.path, self.headers["Authorization"], parse_qs(body.decode())))
+                return self.reply(w.text_status, {"code": 21211} if w.text_status >= 400 else {})
             time.sleep(w.ai_delay)
             req = json.loads(body)
             w.ai_requests.append(req)
@@ -158,6 +162,39 @@ def test_new_post_becomes_an_alert_with_address_distance_and_age(world, app):
     assert "Atlanta, GA" in content[-1]["text"] and "go find it" in content[-1]["text"]
     time.sleep(0.6)  # several more checks see the same post
     assert len(world.pushes) == 1
+
+
+@pytest.fixture
+def twilio(world, monkeypatch):
+    for key, value in {"TWILIO_HOST": world.url, "TWILIO_ACCOUNT_SID": "AC1", "TWILIO_AUTH_TOKEN": "s",
+                       "TWILIO_FROM": "+15550001111"}.items():
+        monkeypatch.setattr(config, key, value)
+
+
+def test_drop_arrives_as_a_text(world, twilio, app):
+    app.put("/api/location", headers=H, json={"lat": 33.7490, "lng": -84.3880})
+    assert app.put("/api/phone", headers=H, json={"phone": "(404) 555-0123"}).status_code == 200
+    assert "Reply STOP" in world.texts[0][2]["Body"][0]
+    world.posts = [post(world, age=70)]
+    app.post("/api/accounts", headers=H, json={"username": "dropper"})
+    wait_for(lambda: len(world.texts) == 2)
+    path, auth, form = world.texts[1]
+    assert path == "/2010-04-01/Accounts/AC1/Messages.json"
+    assert auth == "Basic " + base64.b64encode(b"AC1:s").decode()
+    assert form["To"] == ["+14045550123"] and form["From"] == ["+15550001111"]
+    body = form["Body"][0]
+    assert body.startswith("Cash drop: 1.4 mi away\nKrog Street Tunnel, 1 Krog St NE")
+    assert "posted 1 min ago" in body and body.endswith("https://x.test/?drop=1")
+    app.delete("/api/phone", headers=H)
+    assert app.get("/api/state", headers=H).json()["phone"] is None
+
+
+def test_bad_or_unreachable_numbers_are_not_saved(world, twilio, app):
+    assert app.put("/api/phone", headers=H, json={"phone": "12345"}).status_code == 400
+    assert not world.texts
+    world.text_status = 400
+    assert app.put("/api/phone", headers=H, json={"phone": "4045550123"}).status_code == 502
+    assert app.get("/api/state", headers=H).json()["phone"] is None
 
 
 def test_old_posts_and_photos_do_not_alert(world, app):

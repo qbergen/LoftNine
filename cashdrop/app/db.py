@@ -7,7 +7,7 @@ import time
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, code_hash TEXT NOT NULL UNIQUE,
-  is_owner INTEGER NOT NULL DEFAULT 0, lat REAL, lng REAL, located_at REAL
+  is_owner INTEGER NOT NULL DEFAULT 0, lat REAL, lng REAL, located_at REAL, phone TEXT
 );
 CREATE TABLE IF NOT EXISTS push_subs (
   endpoint TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

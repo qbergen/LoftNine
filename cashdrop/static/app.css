@@ -33,7 +33,9 @@ li button{min-height:44px;padding:8px 14px;font-size:15px}
 #history li>button:focus-visible{outline:3px solid var(--go)}
 #history li:last-child{border-bottom:0}
 #history b{white-space:nowrap;font-variant-numeric:tabular-nums}
-#setup>div{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+#texts-on{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:28px}
+#phone-form h2{margin-top:0}
+#setup>div,#phone-form{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 details{border-top:1px solid var(--line);margin-top:28px;padding-top:4px}
 details+details{margin-top:0}
 summary{font-weight:650;padding:14px 0;cursor:pointer}

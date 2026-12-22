@@ -2,6 +2,7 @@ import asyncio
 import contextlib
 import logging
 import os
+import re
 import tempfile
 import time
 from pathlib import Path
@@ -82,6 +83,8 @@ def state(user: dict = Depends(me)):
         "is_owner": bool(user["is_owner"]),
         "located_at": user["located_at"],
         "devices": db.one("SELECT COUNT(*) n FROM push_subs WHERE user_id=?", user["id"])["n"],
+        "texts_available": notify.texts_configured(),
+        "phone": user["phone"],
         "push_key": notify.public_key(app.state.vapid),
         "instagram_connected": instagram.configured(),
         "check_seconds": round(max(1, len(accounts)) * 3600 / config.IG_CALLS_PER_HOUR),
@@ -100,6 +103,33 @@ class Location(BaseModel):
 @app.put("/api/location")
 def set_location(loc: Location, user: dict = Depends(me)):
     app.state.db.run("UPDATE users SET lat=?, lng=?, located_at=? WHERE id=?", loc.lat, loc.lng, time.time(), user["id"])
+    return {"ok": True}
+
+
+class Phone(BaseModel):
+    phone: str = Field(max_length=30)
+
+
+@app.put("/api/phone")
+async def set_phone(body: Phone, user: dict = Depends(me)):
+    if not notify.texts_configured():
+        raise HTTPException(400, "Text messages aren't set up on this server yet.")
+    digits = re.sub(r"[\s().-]", "", body.phone)
+    if re.fullmatch(r"1?[2-9]\d{9}", digits):  # US and Canada without a country code
+        digits = "+1" + digits[-10:]
+    if not re.fullmatch(r"\+[1-9]\d{7,14}", digits):
+        raise HTTPException(400, "Enter a full phone number, with the country code if you're outside the US.")
+    ok = await notify.send_text(digits, {
+        "title": "Cash Drop texts are on", "body": "Drops will arrive here. Reply STOP to end.", "url": "/"})
+    if not ok:
+        raise HTTPException(502, "The test text didn't go through. Check the number and try again.")
+    app.state.db.run("UPDATE users SET phone=? WHERE id=?", digits, user["id"])
+    return {"ok": True}
+
+
+@app.delete("/api/phone")
+def remove_phone(user: dict = Depends(me)):
+    app.state.db.run("UPDATE users SET phone=NULL WHERE id=?", user["id"])
     return {"ok": True}
 
 

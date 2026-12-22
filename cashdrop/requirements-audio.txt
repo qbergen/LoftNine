@@ -1,0 +1,2 @@
+# Optional: lets Cash Drop hear what is said in the video ("I'm on 5th and Main").
+faster-whisper>=1.0

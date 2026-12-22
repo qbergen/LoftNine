@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cash Drop</title>
+<meta name="theme-color" content="#0f3d2a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Cash Drop">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header><h1>Cash Drop</h1><p id="watching"></p></header>
+
+<main id="signin" hidden>
+  <form id="signin-form">
+    <h2>Sign in</h2>
+    <label>Your access code <input name="code" autocomplete="current-password" autocapitalize="off" spellcheck="false" required></label>
+    <button>Sign in</button>
+  </form>
+</main>
+
+<main id="home" hidden>
+  <section id="setup" aria-label="Finish setting up"></section>
+  <section id="latest" aria-live="polite"></section>
+  <section id="earlier" hidden><h2>Earlier</h2><ul id="history"></ul></section>
+
+  <details>
+    <summary>Check a video yourself</summary>
+    <form id="submit-form">
+      <p>Upload a saved or screen-recorded video and get its location.</p>
+      <label>Video <input type="file" name="video" accept="video/*" required></label>
+      <label>Caption, if there is one <textarea name="caption" rows="2" maxlength="3000"></textarea></label>
+      <label>City or area, if you know it <input name="area" maxlength="100"></label>
+      <button>Find the location</button>
+    </form>
+  </details>
+
+  <details id="owner" hidden>
+    <summary>Accounts and people</summary>
+    <h3>Instagram accounts</h3>
+    <p id="ig-note"></p>
+    <ul id="accounts"></ul>
+    <form id="account-form">
+      <label>Username <input name="username" autocapitalize="off" spellcheck="false" required></label>
+      <label>Where they usually drop <input name="area" placeholder="Atlanta, GA" maxlength="100"></label>
+      <button>Watch this account</button>
+    </form>
+    <h3>People who get alerts</h3>
+    <ul id="people"></ul>
+    <form id="person-form">
+      <label>Name <input name="name" maxlength="60" required></label>
+      <button>Create their code</button>
+    </form>
+    <p id="new-code" hidden></p>
+  </details>
+
+  <button id="signout" class="quiet">Sign out</button>
+</main>
+<p id="toast" role="status" hidden></p>
+<script src="/app.js" defer></script>
+</body>
+</html>
